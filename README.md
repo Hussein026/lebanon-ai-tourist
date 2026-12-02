@@ -57,7 +57,7 @@ Paste the printed key into `backend/.env` after `SECRET_KEY=`. Never commit `.en
 docker compose up -d --build
 ```
 
-On the first start the backend runs the migrations and loads the 60 listings from `backend/core/fixtures/listings_snapshot.json`.
+On the first start the backend runs the migrations and loads the 58 listings from `backend/core/fixtures/listings_snapshot.json`.
 
 4. Open http://localhost:5173
 
@@ -168,7 +168,7 @@ http://localhost:8001/admin/ lets a superuser add, edit and delete hotels, resta
 
 ## Known limits
 
-- WhatsApp numbers exist for only 10 of 60 listings.
+- A phone number exists for only 10 of 58 listings.
 - 16 hotel and restaurant photos come from web sources and are not cleared for reuse.
 - Accessibility data exists for 3 hotels only. Offers are SAMPLE offers, not real discounts.
 - Place fees and opening hours are not verified.

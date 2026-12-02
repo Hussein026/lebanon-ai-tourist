@@ -6,7 +6,7 @@
 |----|-----------|--------|
 | FR-01/02 | As a user, I register and choose my segment (tourist, student, retired) | Done |
 | FR-03/04 | As a user, I search and filter hotels, restaurants, places and activities | Done |
-| FR-05 | As a user, I see all listings on a map | Done (60 pins) |
+| FR-05 | As a user, I see all listings on a map | Done (58 pins) |
 | FR-06/07 | As a user, I ask the AI and get answers from stored listings, adapted to my segment | Done (English only, up to 5 results per answer) |
 | FR-08/09/10 | As a user, I book, open WhatsApp, and see My Bookings | Done |
 | FR-11 | As a user, I rate and review listings | Done |
@@ -36,11 +36,11 @@
 | 20 AI test questions (16 must be correct) | Open |
 | User guide and test report | Open |
 | Listings must be verified against real sources | Open |
-| Kanaan Boutique Hotel and Palmyra Hotel: decide to keep or remove | Open |
+| Kanaan Boutique Hotel and Palmyra Hotel removed from the listings (not verified) | Done |
 
 ## Pull requests
 
-PR #1 to #10 are on GitHub, all opened by Hussein026. Early work (phases 1 to 4) went straight into develop without branches. From the dashboard work on, each change has its own branch and pull request.
+PR #1 to #13 are on GitHub, all opened by Hussein026. Early work (phases 1 to 4) went straight into develop without branches. From the dashboard work on, each change has its own branch and pull request.
 
 ## Removed from scope
 
