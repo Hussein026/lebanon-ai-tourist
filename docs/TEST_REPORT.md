@@ -32,13 +32,13 @@ Script: backend/run_ai_questions.py. Full answers: docs/AI_TEST_REPORT.md.
 - Map shows all listings and a pin opens its details.
 - Docker: backend and frontend start with docker compose and the AI chat answers.
 - Home page shows live counts.
+- A normal booking in the browser as tourist_b (Four Seasons Hotel Beirut, 2 guests): saved as pending and shown in My Bookings, after the input checks were added.
 
 ## 4. Not tested
 
 - Starting the project from a fresh clone, from zero.
 - The Docker command that makes the Ministry user (README step).
 - The optional Ollama container (docker compose --profile ollama).
-- A normal booking in the browser after the input checks were added (to confirm).
 - The architecture diagram on the GitHub page.
 - Photo copyright, listing facts (fees, hours) and the WhatsApp numbers were not verified against official sources.
 - No load test, no test on a second computer, no independent user test.
