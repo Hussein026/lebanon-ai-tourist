@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useLang } from '../i18n'
 
 let manifestPromise = null
 let stopCurrent = null
@@ -13,6 +14,7 @@ function loadManifest() {
 }
 
 export default function VoiceGuideButton({ placeId }) {
+  const { t } = useLang()
   const [file, setFile] = useState(null)
   const [playing, setPlaying] = useState(false)
   const audioRef = useRef(null)
@@ -58,7 +60,7 @@ export default function VoiceGuideButton({ placeId }) {
       color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '16px',
       padding: '4px 12px', fontSize: '13px', cursor: 'pointer', margin: '4px 0'
     }}>
-      {playing ? '⏹ Stop' : '🔊 Listen'}
+      {playing ? '⏹ ' + t('vgStop') : '🔊 ' + t('vgListen')}
     </button>
   )
 }

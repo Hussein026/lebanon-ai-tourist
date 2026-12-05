@@ -1,13 +1,14 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { MapContainer, TileLayer, Polyline, CircleMarker, Popup, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import { useLang } from '../i18n'
 
 const DIFFICULTY = {
-  easy: { text: 'Easy', color: '#4CAF50' },
-  moderate: { text: 'Moderate', color: '#f5a623' },
-  hard: { text: 'Hard', color: '#e94560' },
-  unknown: { text: 'Not rated', color: '#a8b2d8' },
+  easy: { key: 'diff_easy', color: '#4CAF50' },
+  moderate: { key: 'diff_moderate', color: '#f5a623' },
+  hard: { key: 'diff_hard', color: '#e94560' },
+  unknown: { key: 'diff_unknown', color: '#a8b2d8' },
 }
 
 function FitRoute({ path }) {
@@ -20,6 +21,7 @@ function FitRoute({ path }) {
 }
 
 export default function HikingRoutes() {
+  const { t, d: tx } = useLang()
   const [routes, setRoutes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -39,15 +41,15 @@ export default function HikingRoutes() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#1a1a2e', padding: '100px 20px 40px', color: 'white' }}>
-      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🥾 Hiking Routes</h2>
-      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Real marked trails in Lebanon, with distance measured from the map data</p>
+      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🥾 {t('hkTitle')}</h2>
+      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('hkSub')}</p>
 
       {loading ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Loading routes...</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('hkLoading')}</p>
       ) : error ? (
-        <p style={{ textAlign: 'center', color: '#e94560' }}>Could not load routes. Is the backend running?</p>
+        <p style={{ textAlign: 'center', color: '#e94560' }}>{t('hkError')}</p>
       ) : routes.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No routes yet.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('hkNone')}</p>
       ) : (
         <div style={{
           display: 'flex', gap: '20px', flexWrap: 'wrap',
@@ -63,11 +65,11 @@ export default function HikingRoutes() {
                   border: active ? '2px solid #e94560' : '1px solid rgba(255,255,255,0.1)'
                 }}>
                   <h3 style={{ color: '#e94560', margin: '0 0 8px', fontSize: '17px' }}>{r.name}</h3>
-                  <p style={{ color: '#a8b2d8', margin: '4px 0', fontSize: '14px' }}>🏛️ {r.region}</p>
+                  <p style={{ color: '#a8b2d8', margin: '4px 0', fontSize: '14px' }}>🏛️ {tx(r.region)}</p>
                   <p style={{ color: '#a8b2d8', margin: '4px 0', fontSize: '14px' }}>📏 {Number(r.distance_km).toFixed(1)} km</p>
-                  <p style={{ color: d.color, margin: '4px 0', fontSize: '14px', fontWeight: '700' }}>⛰️ {d.text}</p>
+                  <p style={{ color: d.color, margin: '4px 0', fontSize: '14px', fontWeight: '700' }}>⛰️ {t(d.key)}</p>
                   {r.description && (
-                    <p style={{ color: 'white', margin: '8px 0 0', fontSize: '13px', lineHeight: '1.5' }}>{r.description}</p>
+                    <p style={{ color: 'white', margin: '8px 0 0', fontSize: '13px', lineHeight: '1.5' }}>{tx(r.description)}</p>
                   )}
                 </div>
               )
@@ -86,7 +88,7 @@ export default function HikingRoutes() {
                   {selected.start_lat && selected.start_lng && (
                     <CircleMarker center={[selected.start_lat, selected.start_lng]} radius={8}
                       pathOptions={{ color: '#fff', fillColor: '#4CAF50', fillOpacity: 1 }}>
-                      <Popup>Start: {selected.name}</Popup>
+                      <Popup>{t('hkStart')} {selected.name}</Popup>
                     </CircleMarker>
                   )}
                   <FitRoute path={selected.path} />
@@ -94,7 +96,7 @@ export default function HikingRoutes() {
               )}
             </MapContainer>
             <p style={{ color: '#a8b2d8', fontSize: '12px', margin: '8px 0 0' }}>
-              Route data: © OpenStreetMap contributors (ODbL). Difficulty is shown only when the map data has a rating.
+              {t('hkNote')}
             </p>
           </div>
         </div>

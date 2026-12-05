@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { useLang } from '../i18n'
 import BookingModal from '../components/BookingModal'
 import CardImage from '../components/CardImage'
 import AccessibilityBadge from '../components/AccessibilityBadge'
@@ -21,6 +22,7 @@ function Hotels() {
   const [price, setPrice] = useState('all')
   const [accessibleOnly, setAccessibleOnly] = useState(false)
   const retired = isRetired()
+  const { t, d } = useLang()
 
   useEffect(() => {
     axios.get('http://127.0.0.1:8001/api/hotels/')
@@ -54,12 +56,12 @@ function Hotels() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#1a1a2e', padding: '100px 20px 40px', color: 'white' }}>
-      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🏨 Hotels in Lebanon</h2>
-      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Find the best hotels across all governorates</p>
+      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🏨 {t('hotelsTitle')}</h2>
+      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('hotelsSub')}</p>
 
       <div style={{ maxWidth: '500px', margin: '24px auto 16px' }}>
         <input
-          placeholder="🔍 Search hotels, locations..."
+          placeholder={"🔍 " + t('searchHotels')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={{
@@ -72,11 +74,11 @@ function Hotels() {
 
       <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '16px' }}>
         <select value={region} onChange={e => setRegion(e.target.value)} style={selectStyle}>
-          <option value="all">🏛️ All regions</option>
-          {regions.map(r => <option key={r} value={r}>{r}</option>)}
+          <option value="all">🏛️ {t('allRegions')}</option>
+          {regions.map(r => <option key={r} value={r}>{d(r)}</option>)}
         </select>
         <select value={price} onChange={e => setPrice(e.target.value)} style={selectStyle}>
-          <option value="all">💰 All prices</option>
+          <option value="all">💰 {t('allPrices')}</option>
           {prices.map(p => <option key={p} value={p}>{p}</option>)}
         </select>
         {retired && (
@@ -84,30 +86,30 @@ function Hotels() {
             ...selectStyle, fontWeight: '600',
             background: accessibleOnly ? 'linear-gradient(135deg, #e94560, #f5a623)' : '#16213e'
           }}>
-            ♿ Accessible &amp; partly accessible
+            ♿ {t('accessibleOnly')}
           </button>
         )}
         {hasFilters && (
           <button onClick={clearFilters} style={{
             ...selectStyle, background: 'rgba(233,69,96,0.15)', color: '#e94560', fontWeight: '600'
           }}>
-            ✖ Clear filters
+            ✖ {t('clearFilters')}
           </button>
         )}
       </div>
 
       {!loading && hotels.length > 0 && (
         <p style={{ textAlign: 'center', color: '#a8b2d8', fontSize: '13px', margin: '0 0 8px' }}>
-          Showing {filtered.length} of {hotels.length} hotels
+          {t('showing')} {filtered.length} {t('of')} {hotels.length} {t('hotelsWord')}
         </p>
       )}
 
       {loading ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Loading hotels...</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('loadingHotels')}</p>
       ) : hotels.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No hotels yet.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('noHotels')}</p>
       ) : filtered.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No hotels match your filters.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('noMatchHotels')}</p>
       ) : (
         <div style={{
           display: 'grid',
@@ -121,14 +123,14 @@ function Hotels() {
             }}>
               <CardImage src={hotel.image_url} alt={hotel.name} />
               <h3 style={{ color: '#e94560', margin: '0 0 10px' }}>{hotel.name}</h3>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>📍 {hotel.location}</p>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏛️ {hotel.governorate}</p>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>⭐ {hotel.stars} Stars</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>📍 {d(hotel.location)}</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏛️ {d(hotel.governorate)}</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>⭐ {hotel.stars} {t('stars')}</p>
               <p style={{ color: '#a8b2d8', margin: '5px 0' }}>💰 {hotel.price_range}</p>
               <AccessibilityBadge value={hotel.accessibility} />
               <ReviewsBar type="hotel" item={hotel} />
               <p style={{ color: 'white', margin: '15px 0 0', lineHeight: '1.5', fontSize: '14px' }}>
-                {hotel.description}
+                {d(hotel.description)}
               </p>
               <div style={{ display: 'flex', gap: '10px', marginTop: '15px', flexWrap: 'wrap' }}>
                 <button
@@ -138,7 +140,7 @@ function Hotels() {
                     color: 'white', padding: '10px 20px', borderRadius: '20px',
                     border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer'
                   }}>
-                  🏨 Book Now
+                  🏨 {t('bookNow')}
                 </button>
                 {hotel.phone && (
                   <a href={`https://wa.me/${hotel.phone.replace(/\D/g, '')}`}

@@ -1,8 +1,10 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { loadSummary, subscribe } from '../utils/reviewsApi'
 import ReviewsModal from './ReviewsModal'
+import { useLang } from '../i18n'
 
 export default function ReviewsBar({ type, item }) {
+  const { t } = useLang()
   const [info, setInfo] = useState(null)
   const [open, setOpen] = useState(false)
 
@@ -19,8 +21,8 @@ export default function ReviewsBar({ type, item }) {
   }, [type, item.id])
 
   const label = info
-    ? '⭐ ' + info.avg.toFixed(1) + ' (' + info.count + (info.count === 1 ? ' review)' : ' reviews)')
-    : 'No reviews yet'
+    ? '⭐ ' + info.avg.toFixed(1) + ' (' + info.count + (' ' + (info.count === 1 ? t('rvOne') : t('rvMany')) + ')')
+    : t('rvNone')
 
   return (
     <>
@@ -31,7 +33,7 @@ export default function ReviewsBar({ type, item }) {
           border: '1px solid rgba(255,255,255,0.15)', borderRadius: '16px',
           padding: '4px 12px', fontSize: '13px', cursor: 'pointer'
         }}>
-          💬 Reviews
+          💬 {t('rvBtn')}
         </button>
       </div>
       {open && <ReviewsModal type={type} item={item} onClose={() => setOpen(false)} />}

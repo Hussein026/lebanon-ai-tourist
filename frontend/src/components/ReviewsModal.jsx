@@ -1,6 +1,7 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { API, refreshSummary } from '../utils/reviewsApi'
+import { useLang } from '../i18n'
 
 function Stars({ value }) {
   return (
@@ -11,6 +12,7 @@ function Stars({ value }) {
 }
 
 export default function ReviewsModal({ type, item, onClose }) {
+  const { t, locale } = useLang()
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [rating, setRating] = useState(0)
@@ -63,9 +65,9 @@ export default function ReviewsModal({ type, item, onClose }) {
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '22px' }}>Reviews: {item.name}</h2>
+            <h2 style={{ margin: 0, fontSize: '22px' }}>{t('rvTitle')} {item.name}</h2>
             <p style={{ color: '#f5a623', margin: '6px 0 0', fontWeight: '600' }}>
-              {avg ? '⭐ ' + avg + ' (' + reviews.length + (reviews.length === 1 ? ' review)' : ' reviews)') : 'No reviews yet'}
+              {avg ? '⭐ ' + avg + ' (' + reviews.length + (' ' + (reviews.length === 1 ? t('rvOne') : t('rvMany')) + ')') : t('rvNone')}
             </p>
           </div>
           <button onClick={onClose} style={{
@@ -74,9 +76,9 @@ export default function ReviewsModal({ type, item, onClose }) {
         </div>
 
         {loading ? (
-          <p style={{ color: '#a8b2d8' }}>Loading...</p>
+          <p style={{ color: '#a8b2d8' }}>{t('loading')}</p>
         ) : reviews.length === 0 ? (
-          <p style={{ color: '#a8b2d8' }}>Be the first to review this place.</p>
+          <p style={{ color: '#a8b2d8' }}>{t('rvFirst')}</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
             {reviews.map(r => (
@@ -86,7 +88,7 @@ export default function ReviewsModal({ type, item, onClose }) {
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
                   <strong>{r.username}</strong>
-                  <span style={{ color: '#a8b2d8' }}>{new Date(r.updated_at).toLocaleDateString('en-GB')}</span>
+                  <span style={{ color: '#a8b2d8' }}>{new Date(r.updated_at).toLocaleDateString(locale)}</span>
                 </div>
                 <div style={{ margin: '4px 0' }}><Stars value={r.rating} /></div>
                 {r.comment && <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.5' }}>{r.comment}</p>}
@@ -97,10 +99,10 @@ export default function ReviewsModal({ type, item, onClose }) {
 
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '16px' }}>
           {!token ? (
-            <p style={{ color: '#f5a623', margin: 0 }}>Please sign in to write a review.</p>
+            <p style={{ color: '#f5a623', margin: 0 }}>{t('rvSignIn')}</p>
           ) : (
             <>
-              <p style={{ margin: '0 0 6px', fontWeight: '600' }}>Your review</p>
+              <p style={{ margin: '0 0 6px', fontWeight: '600' }}>{t('rvYour')}</p>
               <div>
                 {[1, 2, 3, 4, 5].map(n => (
                   <button key={n} onClick={() => setRating(n)} style={{
@@ -114,7 +116,7 @@ export default function ReviewsModal({ type, item, onClose }) {
                 onChange={e => setComment(e.target.value)}
                 maxLength={1000}
                 rows={3}
-                placeholder="Write a comment (optional)"
+                placeholder={t('rvPlaceholder')}
                 style={{
                   width: '100%', padding: '10px 14px', borderRadius: '8px', marginTop: '8px',
                   background: '#0f0f23', border: '1px solid rgba(255,255,255,0.1)',
@@ -127,15 +129,15 @@ export default function ReviewsModal({ type, item, onClose }) {
                 border: 'none', borderRadius: '10px', color: '#fff',
                 fontWeight: '700', fontSize: '15px', cursor: 'pointer'
               }}>
-                {status === 'saving' ? 'Saving...' : 'Submit review'}
+                {status === 'saving' ? t('rvSaving') : t('rvSave')}
               </button>
               <p style={{ color: '#a8b2d8', fontSize: '12px', margin: '8px 0 0' }}>
-                One review per place. Sending again updates your previous review.
+                {t('rvNote')}
               </p>
-              {status === 'norating' && <p style={{ color: '#f5a623', margin: '8px 0 0' }}>Please choose 1 to 5 stars.</p>}
-              {status === 'saved' && <p style={{ color: '#4CAF50', margin: '8px 0 0' }}>✅ Review saved.</p>}
-              {status === 'login' && <p style={{ color: '#f5a623', margin: '8px 0 0' }}>Your login expired. Please sign in again.</p>}
-              {status === 'error' && <p style={{ color: '#e94560', margin: '8px 0 0' }}>❌ Something went wrong. Please try again.</p>}
+              {status === 'norating' && <p style={{ color: '#f5a623', margin: '8px 0 0' }}>{t('rvNoRating')}</p>}
+              {status === 'saved' && <p style={{ color: '#4CAF50', margin: '8px 0 0' }}>✅ {t('rvSaved')}</p>}
+              {status === 'login' && <p style={{ color: '#f5a623', margin: '8px 0 0' }}>{t('rvLogin')}</p>}
+              {status === 'error' && <p style={{ color: '#e94560', margin: '8px 0 0' }}>❌ {t('bkError')}</p>}
             </>
           )}
         </div>

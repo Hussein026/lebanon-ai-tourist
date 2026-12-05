@@ -1,7 +1,8 @@
-﻿import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import { useEffect, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
+import { useLang } from '../i18n'
 
 // Fix default marker icons
 delete L.Icon.Default.prototype._getIconUrl
@@ -15,6 +16,7 @@ const CATEGORIES = ['all', 'hotels', 'restaurants', 'places', 'activities']
 const ALL_TYPES = ['hotels', 'restaurants', 'places', 'activities']
 
 export default function Map() {
+  const { t, d } = useLang()
   const [items, setItems] = useState([])
   const [category, setCategory] = useState('all')
   const [loading, setLoading] = useState(true)
@@ -53,17 +55,17 @@ export default function Map() {
               fontWeight: 'bold', textTransform: 'capitalize'
             }}
           >
-            {cat}
+            {cat === 'all' ? t('mapAll') : t(cat)}
           </button>
         ))}
         {!loading && (
-          <span style={{ color: '#a8b2d8', fontSize: '13px' }}>{pins.length} places on the map</span>
+          <span style={{ color: '#a8b2d8', fontSize: '13px' }}>{pins.length} {t('mapCount')}</span>
         )}
       </div>
 
       {loading ? (
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          Loading...
+          {t('loading')}
         </div>
       ) : (
         <MapContainer center={[33.8886, 35.4955]} zoom={9} style={{ flex: 1 }}>
@@ -75,8 +77,8 @@ export default function Map() {
             <Marker key={item._type + '-' + item.id} position={[item.lat, item.lng]}>
               <Popup>
                 <strong>{item.name}</strong><br />
-                <span style={{ textTransform: 'capitalize' }}>{item._type.slice(0, -1)}</span><br />
-                {item.location || item.governorate || ''}
+                <span style={{ textTransform: 'capitalize' }}>{t('type_' + item._type.slice(0, -1))}</span><br />
+                {d(item.location || item.governorate || '')}
               </Popup>
             </Marker>
           ))}

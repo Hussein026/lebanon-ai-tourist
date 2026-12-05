@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react'
+import { useLang } from '../i18n'
 
 export default function BookingModal({ item, type, onClose }) {
   const [form, setForm] = useState({
@@ -6,6 +7,7 @@ export default function BookingModal({ item, type, onClose }) {
     check_in: '', check_out: '', guests: 1, special_requests: ''
   })
   const [status, setStatus] = useState(null)
+  const { t } = useLang()
 
   const handle = e => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -59,8 +61,8 @@ export default function BookingModal({ item, type, onClose }) {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
           <div>
-            <h2 style={{ color: '#fff', margin: 0, fontSize: '22px' }}>Book {item.name}</h2>
-            <p style={{ color: '#a8b2d8', margin: '4px 0 0', fontSize: '13px', textTransform: 'capitalize' }}>{type}</p>
+            <h2 style={{ color: '#fff', margin: 0, fontSize: '22px' }}>{t('bkBook')} {item.name}</h2>
+            <p style={{ color: '#a8b2d8', margin: '4px 0 0', fontSize: '13px', textTransform: 'capitalize' }}>{t('type_' + type)}</p>
           </div>
           <button onClick={onClose} style={{
             background: 'none', border: 'none', color: '#a8b2d8',
@@ -71,24 +73,24 @@ export default function BookingModal({ item, type, onClose }) {
         {status === 'success' ? (
           <div style={{ textAlign: 'center', padding: '40px 0' }}>
             <div style={{ fontSize: '48px' }}>✅</div>
-            <h3 style={{ color: '#fff', marginTop: '16px' }}>Booking Received!</h3>
-            <p style={{ color: '#a8b2d8' }}>We'll contact you shortly to confirm.</p>
+            <h3 style={{ color: '#fff', marginTop: '16px' }}>{t('bkReceived')}</h3>
+            <p style={{ color: '#a8b2d8' }}>{t('bkContact')}</p>
             <button onClick={onClose} style={{
               marginTop: '16px', padding: '12px 32px',
               background: 'linear-gradient(135deg, #e94560, #f5a623)',
               border: 'none', borderRadius: '25px', color: '#fff',
               fontWeight: '700', cursor: 'pointer'
-            }}>Done</button>
+            }}>{t('bkDone')}</button>
           </div>
         ) : (
           <>
             {[
-              { label: 'Full Name *', name: 'full_name', type: 'text' },
-              { label: 'Email *', name: 'email', type: 'email' },
-              { label: 'Phone *', name: 'phone', type: 'tel' },
-              { label: 'Nationality', name: 'nationality', type: 'text' },
-              { label: 'Check-in Date', name: 'check_in', type: 'date' },
-              { label: 'Check-out Date', name: 'check_out', type: 'date' },
+              { label: t('bkFullName') + ' *', name: 'full_name', type: 'text' },
+              { label: t('bkEmail') + ' *', name: 'email', type: 'email' },
+              { label: t('bkPhone') + ' *', name: 'phone', type: 'tel' },
+              { label: t('bkNationality'), name: 'nationality', type: 'text' },
+              { label: t('bkCheckIn'), name: 'check_in', type: 'date' },
+              { label: t('bkCheckOut'), name: 'check_out', type: 'date' },
             ].map(f => (
               <div key={f.name} style={{ marginBottom: '16px' }}>
                 <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{f.label}</label>
@@ -106,7 +108,7 @@ export default function BookingModal({ item, type, onClose }) {
             ))}
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>Guests</label>
+              <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{t('bkGuests')}</label>
               <input
                 name="guests" type="number" min="1" max="20"
                 value={form.guests} onChange={handle}
@@ -119,7 +121,7 @@ export default function BookingModal({ item, type, onClose }) {
             </div>
 
             <div style={{ marginBottom: '24px' }}>
-              <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>Special Requests</label>
+              <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{t('bkRequests')}</label>
               <textarea
                 name="special_requests" value={form.special_requests} onChange={handle}
                 rows={3}
@@ -141,7 +143,7 @@ export default function BookingModal({ item, type, onClose }) {
                 fontWeight: '700', fontSize: '16px', cursor: 'pointer', marginBottom: '12px'
               }}
             >
-              {status === 'loading' ? 'Submitting...' : 'Confirm Booking'}
+              {status === 'loading' ? t('bkSubmitting') : t('bkConfirm')}
             </button>
 
             {whatsappUrl ? (
@@ -151,7 +153,7 @@ export default function BookingModal({ item, type, onClose }) {
                 color: '#fff', fontWeight: '700', fontSize: '16px',
                 textAlign: 'center', textDecoration: 'none', boxSizing: 'border-box'
               }}>
-                📱 Book via WhatsApp
+                📱 {t('bkWhatsapp')}
               </a>
             ) : (
               <div style={{
@@ -159,21 +161,21 @@ export default function BookingModal({ item, type, onClose }) {
                 background: 'rgba(255,255,255,0.05)', color: '#a8b2d8',
                 fontSize: '14px', textAlign: 'center', boxSizing: 'border-box'
               }}>
-                📱 No WhatsApp number for this listing yet
+                📱 {t('bkNoWhatsapp')}
               </div>
             )}
 
             {status === 'login' && (
-              <p style={{ color: '#f5a623', textAlign: 'center', marginTop: '12px' }}>Please sign in to send a booking request.</p>
+              <p style={{ color: '#f5a623', textAlign: 'center', marginTop: '12px' }}>{t('bkSignIn')}</p>
             )}
             {status === 'missing' && (
               <p style={{ color: '#f5a623', textAlign: 'center', marginTop: '12px' }}>
-                ⚠️ Please fill in Name, Email and Phone.
+                ⚠️ {t('bkMissing')}
               </p>
             )}
             {status === 'error' && (
               <p style={{ color: '#e94560', textAlign: 'center', marginTop: '12px' }}>
-                ❌ Something went wrong. Please try again.
+                ❌ {t('bkError')}
               </p>
             )}
           </>
