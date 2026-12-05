@@ -1,5 +1,6 @@
-﻿import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import axios from 'axios'
+import { useLang } from '../i18n'
 
 const SUGGESTIONS = [
   'Which hotels are in Beirut?',
@@ -9,9 +10,11 @@ const SUGGESTIONS = [
 ]
 
 function Chat() {
+  const { t } = useLang()
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
+      welcome: true,
       content: 'Marhaba! 🇱🇧 I am your Lebanon AI guide. I answer only from the LebanonAI listings: hotels, restaurants, places, activities, offers and hiking routes.',
       sources: []
     }
@@ -49,7 +52,7 @@ function Chat() {
     } catch (error) {
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: 'Sorry, something went wrong. Please try again.',
+        content: t('chError'),
         sources: []
       }])
     }
@@ -66,7 +69,7 @@ function Chat() {
       padding: '100px 20px 30px',
       boxSizing: 'border-box'
     }}>
-      <h2 style={{ color: '#e94560', marginBottom: '20px' }}>🤖 Lebanon AI Guide</h2>
+      <h2 style={{ color: '#e94560', marginBottom: '20px' }}>🤖 {t('chTitle')}</h2>
 
       <div style={{
         width: '100%',
@@ -94,10 +97,10 @@ function Chat() {
               lineHeight: '1.5',
               whiteSpace: 'pre-wrap'
             }}>
-              {msg.content}
+              {msg.welcome ? t('chWelcome') : msg.content}
               {msg.sources && msg.sources.length > 0 && (
                 <div style={{ marginTop: '8px', fontSize: '12px', color: '#a8b2d8' }}>
-                  Sources: {msg.sources.join(', ')}
+                  {t('chSources')} {msg.sources.join(', ')}
                 </div>
               )}
             </div>
@@ -105,7 +108,7 @@ function Chat() {
         ))}
         {loading && (
           <div style={{ color: '#a8b2d8', textAlign: 'center' }}>
-            AI is thinking... 🤔
+            {t('chThinking')} 🤔
           </div>
         )}
         <div ref={bottomRef} />
@@ -115,13 +118,13 @@ function Chat() {
         display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center',
         width: '100%', maxWidth: '800px', marginBottom: '12px'
       }}>
-        {SUGGESTIONS.map(s => (
+        {SUGGESTIONS.map((s, i) => (
           <button key={s} onClick={() => sendMessage(s)} disabled={loading} style={{
             background: 'rgba(255,255,255,0.06)', color: '#a8b2d8',
             border: '1px solid rgba(255,255,255,0.15)', borderRadius: '20px',
             padding: '6px 14px', fontSize: '13px', cursor: 'pointer'
           }}>
-            {s}
+            {t('chSug' + i)}
           </button>
         ))}
       </div>
@@ -131,7 +134,7 @@ function Chat() {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && sendMessage()}
-          placeholder="Ask about hotels, restaurants, places, activities, offers or hiking..."
+          placeholder={t('chPlaceholder')}
           style={{
             flex: 1,
             padding: '15px 20px',
@@ -157,7 +160,7 @@ function Chat() {
             fontWeight: '600'
           }}
         >
-          Send
+          {t('chSend')}
         </button>
       </div>
     </div>

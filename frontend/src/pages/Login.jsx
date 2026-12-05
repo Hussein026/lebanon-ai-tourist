@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useLang } from '../i18n.jsx'
 
 export default function Login() {
+  const { t } = useLang()
   const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -10,7 +12,7 @@ export default function Login() {
   const handle = e => setForm({ ...form, [e.target.name]: e.target.value })
 
   const submit = async () => {
-    if (!form.username || !form.password) { setError('All fields required.'); return }
+    if (!form.username || !form.password) { setError(t('allRequired')); return }
     setLoading(true); setError('')
     try {
       const res = await fetch('http://localhost:8001/api/auth/login/', {
@@ -25,9 +27,9 @@ export default function Login() {
         localStorage.setItem('user', JSON.stringify(data.user))
         navigate('/')
       } else {
-        setError(data.error || 'Login failed.')
+        setError(data.error || t('loginFailed'))
       }
-    } catch { setError('Network error.') }
+    } catch { setError(t('network')) }
     setLoading(false)
   }
 
@@ -41,14 +43,14 @@ export default function Login() {
         width: '100%', maxWidth: '420px', border: '1px solid rgba(233,69,96,0.2)'
       }}>
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          <span style={{ fontSize: '40px' }}>🇱🇧</span>
-          <h2 style={{ color: '#fff', margin: '12px 0 4px', fontSize: '26px' }}>Welcome Back</h2>
-          <p style={{ color: '#a8b2d8', fontSize: '14px' }}>Sign in to LebanonAI</p>
+          <span style={{ fontSize: '40px' }}>{'\u{1F1F1}\u{1F1E7}'}</span>
+          <h2 style={{ color: '#fff', margin: '12px 0 4px', fontSize: '26px' }}>{t('welcomeBack')}</h2>
+          <p style={{ color: '#a8b2d8', fontSize: '14px' }}>{t('signInTo')}</p>
         </div>
 
         {[
-          { label: 'Username', name: 'username', type: 'text' },
-          { label: 'Password', name: 'password', type: 'password' },
+          { label: t('username'), name: 'username', type: 'text' },
+          { label: t('password'), name: 'password', type: 'password' },
         ].map(f => (
           <div key={f.name} style={{ marginBottom: '16px' }}>
             <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{f.label}</label>
@@ -65,7 +67,7 @@ export default function Login() {
           </div>
         ))}
 
-        {error && <p style={{ color: '#e94560', fontSize: '13px', marginBottom: '12px' }}>⚠️ {error}</p>}
+        {error && <p style={{ color: '#e94560', fontSize: '13px', marginBottom: '12px' }}>{'\u26A0\uFE0F'} {error}</p>}
 
         <button onClick={submit} disabled={loading} style={{
           width: '100%', padding: '14px',
@@ -73,11 +75,11 @@ export default function Login() {
           border: 'none', borderRadius: '10px', color: '#fff',
           fontWeight: '700', fontSize: '16px', cursor: 'pointer', marginTop: '8px'
         }}>
-          {loading ? 'Signing in...' : 'Sign In'}
+          {loading ? t('signingIn') : t('signIn')}
         </button>
 
         <p style={{ color: '#a8b2d8', textAlign: 'center', marginTop: '24px', fontSize: '14px' }}>
-          No account? <Link to="/register" style={{ color: '#e94560', fontWeight: '600' }}>Create one</Link>
+          {t('noAccount')} <Link to="/register" style={{ color: '#e94560', fontWeight: '600' }}>{t('createOne')}</Link>
         </p>
       </div>
     </div>

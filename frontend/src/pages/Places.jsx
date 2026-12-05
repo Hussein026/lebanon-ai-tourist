@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { useLang } from '../i18n'
 import BookingModal from '../components/BookingModal'
 import CardImage from '../components/CardImage'
 import AccessibilityBadge from '../components/AccessibilityBadge'
@@ -13,12 +14,7 @@ const selectStyle = {
   color: '#fff', fontSize: '14px', outline: 'none', cursor: 'pointer'
 }
 
-const FEE_OPTIONS = {
-  all: '💰 All fees',
-  free: 'Free',
-  low: 'Up to $5',
-  high: 'Over $5',
-}
+const FEE_KEYS = ['all', 'free', 'low', 'high']
 
 function matchesFee(fee, option) {
   if (option === 'all') return true
@@ -40,6 +36,7 @@ function Places() {
   const [fee, setFee] = useState('all')
   const [accessibleOnly, setAccessibleOnly] = useState(false)
   const retired = isRetired()
+  const { t, d } = useLang()
 
   useEffect(() => {
     axios.get('http://127.0.0.1:8001/api/places/')
@@ -74,12 +71,12 @@ function Places() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#1a1a2e', padding: '100px 20px 40px', color: 'white' }}>
-      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🏛️ Places in Lebanon</h2>
-      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Explore Lebanon's historical and natural wonders</p>
+      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🏛️ {t('placesTitle')}</h2>
+      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('placesSub')}</p>
 
       <div style={{ maxWidth: '500px', margin: '24px auto 16px' }}>
         <input
-          placeholder="🔍 Search places, regions, categories..."
+          placeholder={'🔍 ' + t('searchPlaces')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={{
@@ -92,16 +89,16 @@ function Places() {
 
       <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '16px' }}>
         <select value={region} onChange={e => setRegion(e.target.value)} style={selectStyle}>
-          <option value="all">🏛️ All regions</option>
-          {regions.map(x => <option key={x} value={x}>{x}</option>)}
+          <option value="all">🏛️ {t('allRegions')}</option>
+          {regions.map(x => <option key={x} value={x}>{d(x)}</option>)}
         </select>
         <select value={category} onChange={e => setCategory(e.target.value)} style={selectStyle}>
-          <option value="all">🏷️ All categories</option>
-          {categories.map(x => <option key={x} value={x}>{x}</option>)}
+          <option value="all">🏷️ {t('allCategories')}</option>
+          {categories.map(x => <option key={x} value={x}>{d(x)}</option>)}
         </select>
         <select value={fee} onChange={e => setFee(e.target.value)} style={selectStyle}>
-          {Object.entries(FEE_OPTIONS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
+          {FEE_KEYS.map(value => (
+            <option key={value} value={value}>{value === 'all' ? '💰 ' : ''}{t('fee_' + value)}</option>
           ))}
         </select>
         {retired && (
@@ -109,30 +106,30 @@ function Places() {
             ...selectStyle, fontWeight: '600',
             background: accessibleOnly ? 'linear-gradient(135deg, #e94560, #f5a623)' : '#16213e'
           }}>
-            ♿ Accessible &amp; partly accessible
+            ♿ {t('accessibleOnly')}
           </button>
         )}
         {hasFilters && (
           <button onClick={clearFilters} style={{
             ...selectStyle, background: 'rgba(233,69,96,0.15)', color: '#e94560', fontWeight: '600'
           }}>
-            ✖ Clear filters
+            ✖ {t('clearFilters')}
           </button>
         )}
       </div>
 
       {!loading && places.length > 0 && (
         <p style={{ textAlign: 'center', color: '#a8b2d8', fontSize: '13px', margin: '0 0 8px' }}>
-          Showing {filtered.length} of {places.length} places
+          {t('showing')} {filtered.length} {t('of')} {places.length} {t('placesWord')}
         </p>
       )}
 
       {loading ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Loading places...</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('loadingPlaces')}</p>
       ) : places.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No places yet.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('noPlaces')}</p>
       ) : filtered.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No places match your filters.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('noMatchPlaces')}</p>
       ) : (
         <div style={{
           display: 'grid',
@@ -146,22 +143,22 @@ function Places() {
             }}>
               <CardImage src={p.image_url} alt={p.name} />
               <h3 style={{ color: '#e94560', margin: '0 0 10px' }}>{p.name}</h3>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏛️ {p.governorate}</p>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏷️ {p.category}</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏛️ {d(p.governorate)}</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏷️ {d(p.category)}</p>
               {p.entrance_fee === null && (
-                <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🎟️ Fee: not listed</p>
+                <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🎟️ {t('feeNotListed')}</p>
               )}
               {p.entrance_fee > 0 && (
                 <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🎟️ ${p.entrance_fee}</p>
               )}
               {p.opening_hours && (
-                <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🕐 {p.opening_hours}</p>
+                <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🕐 {d(p.opening_hours)}</p>
               )}
               <AccessibilityBadge value={p.accessibility} />
               <ReviewsBar type="place" item={p} />
               <VoiceGuideButton placeId={p.id} />
               <p style={{ color: 'white', margin: '15px 0 0', lineHeight: '1.5', fontSize: '14px' }}>
-                {p.description}
+                {d(p.description)}
               </p>
               <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
                 <button
@@ -171,7 +168,7 @@ function Places() {
                     color: 'white', padding: '10px 20px', borderRadius: '20px',
                     border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer'
                   }}>
-                  🎟️ Book Visit
+                  🎟️ {t('bookVisit')}
                 </button>
               </div>
             </div>

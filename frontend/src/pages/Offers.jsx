@@ -1,19 +1,21 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { useLang } from '../i18n'
 
 const SEGMENT_LABELS = {
-  all: { text: '🌍 Everyone', color: '#a8b2d8' },
-  tourist: { text: '🧳 Tourists', color: '#f5a623' },
-  student: { text: '🎓 Students', color: '#4CAF50' },
-  retired: { text: '🌿 Retired', color: '#e94560' },
+  all: { text: '🌍', key: 'seg_all', color: '#a8b2d8' },
+  tourist: { text: '🧳', key: 'seg_tourist', color: '#f5a623' },
+  student: { text: '🎓', key: 'seg_student', color: '#4CAF50' },
+  retired: { text: '🌿', key: 'seg_retired', color: '#e94560' },
 }
 
-function formatDate(d) {
+function formatDate(d, locale) {
   if (!d) return 'No end date'
-  return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(d + 'T00:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 function Offers() {
+  const { t, d, locale } = useLang()
   const [offers, setOffers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -45,19 +47,19 @@ function Offers() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#1a1a2e', padding: '100px 20px 40px', color: 'white' }}>
-      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🏷️ Offers &amp; Deals</h2>
+      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🏷️ {t('ofTitle')}</h2>
       <p style={{ textAlign: 'center', color: '#a8b2d8' }}>
         {user
-          ? `Offers for you (${user.segment || 'tourist'}) and for everyone`
-          : 'Sign in to see offers for your segment'}
+          ? t('ofFor').replace('{s}', t(user.segment || 'tourist'))
+          : t('ofGuest')}
       </p>
 
       {loading ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Loading offers...</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('ofLoading')}</p>
       ) : error ? (
-        <p style={{ textAlign: 'center', color: '#e94560' }}>Could not load offers. Is the backend running?</p>
+        <p style={{ textAlign: 'center', color: '#e94560' }}>{t('ofError')}</p>
       ) : offers.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No offers available right now.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('ofNone')}</p>
       ) : (
         <div style={{
           display: 'grid',
@@ -76,21 +78,21 @@ function Offers() {
                   fontSize: '12px', fontWeight: '700', color: seg.color,
                   background: 'rgba(255,255,255,0.06)', marginBottom: '12px'
                 }}>
-                  {seg.text}
+                  {seg.text} {t(seg.key)}
                 </span>
-                <h3 style={{ color: '#e94560', margin: '0 0 10px' }}>{o.title}</h3>
+                <h3 style={{ color: '#e94560', margin: '0 0 10px' }}>{d(o.title)}</h3>
                 {o.discount_text && (
-                  <p style={{ color: '#f5a623', margin: '5px 0', fontWeight: '700' }}>💸 {o.discount_text}</p>
+                  <p style={{ color: '#f5a623', margin: '5px 0', fontWeight: '700' }}>💸 {d(o.discount_text)}</p>
                 )}
                 {o.listing_name && (
                   <p style={{ color: '#a8b2d8', margin: '5px 0' }}>📍 {o.listing_name}</p>
                 )}
                 <p style={{ color: '#a8b2d8', margin: '5px 0', fontSize: '13px' }}>
-                  🗓️ Valid until {formatDate(o.valid_to)}
+                  🗓️ {o.valid_to ? t('ofValid') + ' ' + formatDate(o.valid_to, locale) : t('ofNoEnd')}
                 </p>
                 {o.description && (
                   <p style={{ color: 'white', margin: '15px 0 0', lineHeight: '1.5', fontSize: '14px' }}>
-                    {o.description}
+                    {d(o.description)}
                   </p>
                 )}
               </div>

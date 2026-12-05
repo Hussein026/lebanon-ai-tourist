@@ -1,10 +1,11 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useLang } from '../i18n.jsx'
 
 const SEGMENTS = [
-  { key: 'tourist', icon: '🧳', label: 'Tourist' },
-  { key: 'student', icon: '🎓', label: 'Student' },
-  { key: 'retired', icon: '🌿', label: 'Retired' },
+  { key: 'tourist', icon: '\u{1F9F3}' },
+  { key: 'student', icon: '\u{1F393}' },
+  { key: 'retired', icon: '\u{1F33F}' },
 ]
 
 const inputStyle = {
@@ -15,6 +16,7 @@ const inputStyle = {
 const labelStyle = { color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }
 
 export default function Register() {
+  const { t } = useLang()
   const [form, setForm] = useState({
     username: '', email: '', password: '', confirm: '',
     segment: 'tourist', nationality: '',
@@ -31,9 +33,9 @@ export default function Register() {
   }
 
   const submit = async () => {
-    if (!form.username || !form.email || !form.password) { setError('Username, email and password are required.'); return }
-    if (form.password !== form.confirm) { setError('Passwords do not match.'); return }
-    if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return }
+    if (!form.username || !form.email || !form.password) { setError(t('reqFields')); return }
+    if (form.password !== form.confirm) { setError(t('mismatch')); return }
+    if (form.password.length < 8) { setError(t('tooShort')); return }
     setLoading(true); setError('')
     try {
       const { confirm, ...payload } = form
@@ -50,9 +52,9 @@ export default function Register() {
         navigate('/')
         window.location.reload()
       } else {
-        setError(data.error || 'Registration failed.')
+        setError(data.error || t('regFailed'))
       }
-    } catch { setError('Network error. Is the backend running on port 8001?') }
+    } catch { setError(t('networkReg')) }
     setLoading(false)
   }
 
@@ -66,12 +68,12 @@ export default function Register() {
         width: '100%', maxWidth: '460px', border: '1px solid rgba(233,69,96,0.2)'
       }}>
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <span style={{ fontSize: '40px' }}>🇱🇧</span>
-          <h2 style={{ color: '#fff', margin: '12px 0 4px', fontSize: '26px' }}>Create Account</h2>
-          <p style={{ color: '#a8b2d8', fontSize: '14px' }}>Join LebanonAI today</p>
+          <span style={{ fontSize: '40px' }}>{'\u{1F1F1}\u{1F1E7}'}</span>
+          <h2 style={{ color: '#fff', margin: '12px 0 4px', fontSize: '26px' }}>{t('createAccount')}</h2>
+          <p style={{ color: '#a8b2d8', fontSize: '14px' }}>{t('joinToday')}</p>
         </div>
 
-        <label style={labelStyle}>I am a...</label>
+        <label style={labelStyle}>{t('iAm')}</label>
         <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
           {SEGMENTS.map(s => (
             <button key={s.key} type="button"
@@ -84,15 +86,15 @@ export default function Register() {
                 fontWeight: '600', fontSize: '13px'
               }}>
               <div style={{ fontSize: '22px' }}>{s.icon}</div>
-              {s.label}
+              {t(s.key)}
             </button>
           ))}
         </div>
 
         {[
-          { label: 'Username *', name: 'username', type: 'text' },
-          { label: 'Email *', name: 'email', type: 'email' },
-          { label: 'Nationality', name: 'nationality', type: 'text' },
+          { label: t('username') + ' *', name: 'username', type: 'text' },
+          { label: t('email') + ' *', name: 'email', type: 'email' },
+          { label: t('nationality'), name: 'nationality', type: 'text' },
         ].map(f => (
           <div key={f.name} style={{ marginBottom: '16px' }}>
             <label style={labelStyle}>{f.label}</label>
@@ -103,11 +105,11 @@ export default function Register() {
         {form.segment === 'student' && (
           <>
             <div style={{ marginBottom: '16px' }}>
-              <label style={labelStyle}>University</label>
+              <label style={labelStyle}>{t('university')}</label>
               <input name="university" value={form.university} onChange={handle} style={inputStyle} />
             </div>
             <div style={{ marginBottom: '16px' }}>
-              <label style={labelStyle}>Student ID</label>
+              <label style={labelStyle}>{t('studentId')}</label>
               <input name="student_id" value={form.student_id} onChange={handle} style={inputStyle} />
             </div>
           </>
@@ -116,20 +118,20 @@ export default function Register() {
         {form.segment === 'retired' && (
           <>
             <div style={{ marginBottom: '16px' }}>
-              <label style={labelStyle}>Health conditions (private, only you can see this)</label>
+              <label style={labelStyle}>{t('health')}</label>
               <textarea name="health_conditions" value={form.health_conditions} onChange={handle}
                 rows={2} style={{ ...inputStyle, resize: 'vertical' }} />
             </div>
             <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', cursor: 'pointer' }}>
               <input type="checkbox" name="mobility_issues" checked={form.mobility_issues} onChange={handle} />
-              I have mobility issues
+              {t('mobility')}
             </label>
           </>
         )}
 
         {[
-          { label: 'Password *', name: 'password' },
-          { label: 'Confirm Password *', name: 'confirm' },
+          { label: t('password') + ' *', name: 'password' },
+          { label: t('confirm') + ' *', name: 'confirm' },
         ].map(f => (
           <div key={f.name} style={{ marginBottom: '16px' }}>
             <label style={labelStyle}>{f.label}</label>
@@ -137,7 +139,7 @@ export default function Register() {
           </div>
         ))}
 
-        {error && <p style={{ color: '#e94560', fontSize: '13px', marginBottom: '12px' }}>⚠️ {error}</p>}
+        {error && <p style={{ color: '#e94560', fontSize: '13px', marginBottom: '12px' }}>{'\u26A0\uFE0F'} {error}</p>}
 
         <button onClick={submit} disabled={loading} style={{
           width: '100%', padding: '14px',
@@ -145,11 +147,11 @@ export default function Register() {
           border: 'none', borderRadius: '10px', color: '#fff',
           fontWeight: '700', fontSize: '16px', cursor: 'pointer', marginTop: '8px'
         }}>
-          {loading ? 'Creating account...' : 'Create Account'}
+          {loading ? t('creating') : t('createAccount')}
         </button>
 
         <p style={{ color: '#a8b2d8', textAlign: 'center', marginTop: '24px', fontSize: '14px' }}>
-          Already have an account? <Link to="/login" style={{ color: '#e94560', fontWeight: '600' }}>Sign in</Link>
+          {t('haveAccount')} <Link to="/login" style={{ color: '#e94560', fontWeight: '600' }}>{t('signIn')}</Link>
         </p>
       </div>
     </div>

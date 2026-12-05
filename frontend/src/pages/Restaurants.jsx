@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { useLang } from '../i18n'
 import BookingModal from '../components/BookingModal'
 import CardImage from '../components/CardImage'
 import AccessibilityBadge from '../components/AccessibilityBadge'
@@ -22,6 +23,7 @@ function Restaurants() {
   const [price, setPrice] = useState('all')
   const [accessibleOnly, setAccessibleOnly] = useState(false)
   const retired = isRetired()
+  const { t, d } = useLang()
 
   useEffect(() => {
     axios.get('http://127.0.0.1:8001/api/restaurants/')
@@ -59,12 +61,12 @@ function Restaurants() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#1a1a2e', padding: '100px 20px 40px', color: 'white' }}>
-      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🍽️ Restaurants in Lebanon</h2>
-      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Discover the best Lebanese cuisine</p>
+      <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px' }}>🍽️ {t('restTitle')}</h2>
+      <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('restSub')}</p>
 
       <div style={{ maxWidth: '500px', margin: '24px auto 16px' }}>
         <input
-          placeholder="🔍 Search restaurants, locations, cuisine..."
+          placeholder={'🔍 ' + t('searchRest')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={{
@@ -77,15 +79,15 @@ function Restaurants() {
 
       <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '16px' }}>
         <select value={region} onChange={e => setRegion(e.target.value)} style={selectStyle}>
-          <option value="all">🏛️ All regions</option>
-          {regions.map(x => <option key={x} value={x}>{x}</option>)}
+          <option value="all">🏛️ {t('allRegions')}</option>
+          {regions.map(x => <option key={x} value={x}>{d(x)}</option>)}
         </select>
         <select value={cuisine} onChange={e => setCuisine(e.target.value)} style={selectStyle}>
-          <option value="all">🍴 All cuisines</option>
-          {cuisines.map(x => <option key={x} value={x}>{x}</option>)}
+          <option value="all">🍴 {t('allCuisines')}</option>
+          {cuisines.map(x => <option key={x} value={x}>{d(x)}</option>)}
         </select>
         <select value={price} onChange={e => setPrice(e.target.value)} style={selectStyle}>
-          <option value="all">💰 All prices</option>
+          <option value="all">💰 {t('allPrices')}</option>
           {prices.map(x => <option key={x} value={x}>{x}</option>)}
         </select>
         {retired && (
@@ -93,30 +95,30 @@ function Restaurants() {
             ...selectStyle, fontWeight: '600',
             background: accessibleOnly ? 'linear-gradient(135deg, #e94560, #f5a623)' : '#16213e'
           }}>
-            ♿ Accessible &amp; partly accessible
+            ♿ {t('accessibleOnly')}
           </button>
         )}
         {hasFilters && (
           <button onClick={clearFilters} style={{
             ...selectStyle, background: 'rgba(233,69,96,0.15)', color: '#e94560', fontWeight: '600'
           }}>
-            ✖ Clear filters
+            ✖ {t('clearFilters')}
           </button>
         )}
       </div>
 
       {!loading && restaurants.length > 0 && (
         <p style={{ textAlign: 'center', color: '#a8b2d8', fontSize: '13px', margin: '0 0 8px' }}>
-          Showing {filtered.length} of {restaurants.length} restaurants
+          {t('showing')} {filtered.length} {t('of')} {restaurants.length} {t('restaurantsWord')}
         </p>
       )}
 
       {loading ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Loading restaurants...</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('loadingRest')}</p>
       ) : restaurants.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No restaurants yet.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('noRest')}</p>
       ) : filtered.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No restaurants match your filters.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('noMatchRest')}</p>
       ) : (
         <div style={{
           display: 'grid',
@@ -130,17 +132,17 @@ function Restaurants() {
             }}>
               <CardImage src={r.image_url} alt={r.name} />
               <h3 style={{ color: '#e94560', margin: '0 0 10px' }}>{r.name}</h3>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>📍 {r.location}</p>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏛️ {r.governorate}</p>
-              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🍴 {r.cuisine_type}</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>📍 {d(r.location)}</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🏛️ {d(r.governorate)}</p>
+              <p style={{ color: '#a8b2d8', margin: '5px 0' }}>🍴 {d(r.cuisine_type)}</p>
               <p style={{ color: '#a8b2d8', margin: '5px 0' }}>💰 {r.price_range}</p>
               <AccessibilityBadge value={r.accessibility} />
               <ReviewsBar type="restaurant" item={r} />
               {r.is_vegetarian && (
-                <p style={{ color: '#4CAF50', margin: '5px 0' }}>🌱 Vegetarian Friendly</p>
+                <p style={{ color: '#4CAF50', margin: '5px 0' }}>🌱 {t('vegFriendly')}</p>
               )}
               <p style={{ color: 'white', margin: '15px 0 0', lineHeight: '1.5', fontSize: '14px' }}>
-                {r.description}
+                {d(r.description)}
               </p>
               <div style={{ display: 'flex', gap: '10px', marginTop: '15px', flexWrap: 'wrap' }}>
                 <button
@@ -150,7 +152,7 @@ function Restaurants() {
                     color: 'white', padding: '10px 20px', borderRadius: '20px',
                     border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer'
                   }}>
-                  🍽️ Reserve Now
+                  🍽️ {t('reserveNow')}
                 </button>
                 {r.phone && (
                   <a href={`https://wa.me/${r.phone.replace(/\D/g, '')}`}

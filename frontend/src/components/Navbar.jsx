@@ -1,25 +1,27 @@
-﻿import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLang } from '../i18n.jsx'
 
 function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { lang, setLang, t } = useLang()
   const user = JSON.parse(localStorage.getItem('user') || 'null')
 
   const links = [
-    { path: '/', label: 'Home' },
-    { path: '/hotels', label: '🏨 Hotels' },
-    { path: '/restaurants', label: '🍽️ Restaurants' },
-    { path: '/places', label: '🏛️ Places' },
-    { path: '/map', label: '🗺️ Map' },
-    { path: '/chat', label: '🤖 AI Chat' },
-    { path: '/dashboard', label: '🏛️ Dashboard' },
-    { path: '/activities', label: '🎯 Activities' },
-    { path: '/routes', label: '🥾 Hiking' },
-    { path: '/offers', label: '🏷️ Offers' },
-    { path: '/for-you', label: '⭐ For You' },
+    { path: '/', label: t('home') },
+    { path: '/hotels', label: '\u{1F3E8} ' + t('hotels') },
+    { path: '/restaurants', label: '\u{1F37D}\uFE0F ' + t('restaurants') },
+    { path: '/places', label: '\u{1F3DB}\uFE0F ' + t('places') },
+    { path: '/map', label: '\u{1F5FA}\uFE0F ' + t('map') },
+    { path: '/chat', label: '\u{1F916} ' + t('chat') },
+    { path: '/dashboard', label: '\u{1F3DB}\uFE0F ' + t('dashboard') },
+    { path: '/activities', label: '\u{1F3AF} ' + t('activities') },
+    { path: '/routes', label: '\u{1F97E} ' + t('hiking') },
+    { path: '/offers', label: '\u{1F3F7}\uFE0F ' + t('offers') },
+    { path: '/for-you', label: '\u2B50 ' + t('forYou') },
   ]
 
-  if (user) links.push({ path: '/my-bookings', label: 'My Bookings' })
+  if (user) links.push({ path: '/my-bookings', label: t('myBookings') })
 
   const logout = () => {
     localStorage.removeItem('access_token')
@@ -38,7 +40,7 @@ function Navbar() {
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     }}>
       <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <span style={{ fontSize: '28px' }}>🇱🇧</span>
+        <span style={{ fontSize: '28px' }}>{'\u{1F1F1}\u{1F1E7}'}</span>
         <span style={{
           fontSize: '22px', fontWeight: '800',
           background: 'linear-gradient(135deg, #e94560, #f5a623)',
@@ -62,15 +64,25 @@ function Navbar() {
       </div>
 
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '4px' }}>
+          {['en', 'fr', 'ar'].map(l => (
+            <button key={l} onClick={() => setLang(l)} style={{
+              background: lang === l ? 'rgba(233,69,96,0.2)' : 'transparent',
+              color: lang === l ? '#e94560' : '#a8b2d8',
+              border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px',
+              padding: '4px 8px', fontSize: '12px', fontWeight: '700', cursor: 'pointer'
+            }}>{l.toUpperCase()}</button>
+          ))}
+        </div>
         {user ? (
           <>
-            <span style={{ color: '#a8b2d8', fontSize: '14px' }}>👤 {user.username}</span>
+            <span style={{ color: '#a8b2d8', fontSize: '14px' }}>{'\u{1F464}'} {user.username}</span>
             <button onClick={logout} style={{
               background: 'rgba(233,69,96,0.1)', color: '#e94560',
               padding: '10px 20px', borderRadius: '25px',
               border: '1px solid rgba(233,69,96,0.3)',
               fontSize: '14px', fontWeight: '600', cursor: 'pointer'
-            }}>Logout</button>
+            }}>{t('logout')}</button>
           </>
         ) : (
           <>
@@ -79,13 +91,13 @@ function Navbar() {
               padding: '10px 20px', borderRadius: '25px',
               border: '1px solid rgba(255,255,255,0.1)',
               fontSize: '14px', fontWeight: '600'
-            }}>Sign In</Link>
+            }}>{t('signIn')}</Link>
             <Link to="/register" style={{
               background: 'linear-gradient(135deg, #e94560, #f5a623)',
               color: 'white', padding: '10px 24px', borderRadius: '25px',
               textDecoration: 'none', fontSize: '14px', fontWeight: '700',
               boxShadow: '0 4px 15px rgba(233,69,96,0.4)'
-            }}>Get Started</Link>
+            }}>{t('getStarted')}</Link>
           </>
         )}
       </div>

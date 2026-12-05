@@ -1,19 +1,13 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { useLang } from '../i18n'
 import BookingModal from '../components/BookingModal'
 import CardImage from '../components/CardImage'
 import AccessibilityBadge from '../components/AccessibilityBadge'
 import ReviewsBar from '../components/ReviewsBar'
 import { isRetired, isAccessible } from '../utils/accessibility'
 
-const TYPE_LABELS = {
-  all: '🌟 All',
-  hiking: '🥾 Hiking',
-  water: '🌊 Water Sports',
-  nightlife: '🌙 Nightlife',
-  cultural: '🏛️ Cultural',
-  adventure: '🧗 Adventure',
-}
+const TYPE_ICONS = { all: '🌟', hiking: '🥾', water: '🌊', nightlife: '🌙', cultural: '🏛️', adventure: '🧗' }
 
 function Activities() {
   const [activities, setActivities] = useState([])
@@ -24,6 +18,8 @@ function Activities() {
   const [search, setSearch] = useState('')
   const [accessibleOnly, setAccessibleOnly] = useState(false)
   const retired = isRetired()
+  const { t, d } = useLang()
+  const tabLabel = k => TYPE_ICONS[k] + ' ' + t('tab_' + k)
 
   useEffect(() => {
     axios.get('http://127.0.0.1:8001/api/activities/')
@@ -46,16 +42,16 @@ function Activities() {
   return (
     <div style={{ minHeight: '100vh', background: '#1a1a2e', padding: '100px 20px 40px', color: 'white' }}>
       <h2 style={{ textAlign: 'center', color: '#e94560', fontSize: '36px', marginBottom: '8px' }}>
-        🎯 Activities in Lebanon
+        🎯 {t('actTitle')}
       </h2>
       <p style={{ textAlign: 'center', color: '#a8b2d8', marginBottom: '32px' }}>
-        Adventures, culture, nature and nightlife
+        {t('actSub')}
       </p>
 
       {/* Search */}
       <div style={{ maxWidth: '500px', margin: '0 auto 24px' }}>
         <input
-          placeholder="🔍 Search activities, locations..."
+          placeholder={'🔍 ' + t('searchAct')}
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={{
@@ -68,7 +64,7 @@ function Activities() {
 
       {/* Filter Tabs */}
       <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '36px' }}>
-        {Object.entries(TYPE_LABELS).map(([type, label]) => (
+        {Object.keys(TYPE_ICONS).map(type => (
           <button key={type} onClick={() => setActiveType(type)} style={{
             padding: '10px 22px', borderRadius: '25px',
             cursor: 'pointer', fontWeight: '600', fontSize: '14px',
@@ -76,7 +72,7 @@ function Activities() {
             color: activeType === type ? '#fff' : '#a8b2d8',
             border: activeType === type ? 'none' : '1px solid rgba(255,255,255,0.1)'
           }}>
-            {label}
+            {tabLabel(type)}
           </button>
         ))}
         {retired && (
@@ -86,15 +82,15 @@ function Activities() {
             background: accessibleOnly ? 'linear-gradient(135deg, #e94560, #f5a623)' : '#16213e',
             border: '1px solid rgba(255,255,255,0.1)'
           }}>
-            ♿ Accessible &amp; partly accessible
+            ♿ {t('accessibleOnly')}
           </button>
         )}
       </div>
 
       {loading ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>Loading activities...</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('loadingAct')}</p>
       ) : filtered.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>No activities found.</p>
+        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('noAct')}</p>
       ) : (
         <div style={{
           display: 'grid',
@@ -116,18 +112,18 @@ function Activities() {
                   padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '600',
                   whiteSpace: 'nowrap', marginLeft: '10px'
                 }}>
-                  {TYPE_LABELS[a.type] || a.type}
+                  {TYPE_ICONS[a.type] ? tabLabel(a.type) : a.type}
                 </span>
               </div>
-              <p style={{ color: '#a8b2d8', margin: 0, fontSize: '13px' }}>📍 {a.location}, {a.governorate}</p>
-              {a.duration && <p style={{ color: '#a8b2d8', margin: 0, fontSize: '13px' }}>⏱️ {a.duration}</p>}
+              <p style={{ color: '#a8b2d8', margin: 0, fontSize: '13px' }}>📍 {d(a.location)}, {d(a.governorate)}</p>
+              {a.duration && <p style={{ color: '#a8b2d8', margin: 0, fontSize: '13px' }}>⏱️ {d(a.duration)}</p>}
               <p style={{ color: '#f5a623', margin: 0, fontSize: '14px', fontWeight: '600' }}>
-                💰 ${a.price === '0.00' ? 'Free' : a.price}
+                💰 {a.price === '0.00' ? t('fee_free') : '$' + a.price}
               </p>
               <AccessibilityBadge value={a.accessibility} />
               <ReviewsBar type="activity" item={a} />
               <p style={{ color: 'white', margin: '8px 0 0', lineHeight: '1.6', fontSize: '14px' }}>
-                {a.description}
+                {d(a.description)}
               </p>
               <button
                 onClick={() => setSelected(a)}
@@ -137,7 +133,7 @@ function Activities() {
                   border: 'none', borderRadius: '10px', color: '#fff',
                   fontWeight: '700', fontSize: '14px', cursor: 'pointer'
                 }}>
-                🎯 Book Activity
+                🎯 {t('bookActivity')}
               </button>
             </div>
           ))}
