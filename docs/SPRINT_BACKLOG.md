@@ -40,7 +40,7 @@
 
 ## Pull requests
 
-PR #1 to #18 are on GitHub, all opened by Hussein026. Early work (phases 1 to 4) went straight into develop without branches. From the dashboard work on, each change has its own branch and pull request.
+PR #1 to #22 are on GitHub, all opened by Hussein026. Early work (phases 1 to 4) went straight into develop without branches. From the dashboard work on, each change has its own branch and pull request.
 
 ## Removed from scope
 
