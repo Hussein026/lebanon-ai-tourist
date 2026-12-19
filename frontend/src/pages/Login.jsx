@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../i18n.jsx'
@@ -15,7 +16,7 @@ export default function Login() {
     if (!form.username || !form.password) { setError(t('allRequired')); return }
     setLoading(true); setError('')
     try {
-      const res = await fetch('http://localhost:8001/api/auth/login/', {
+      const res = await fetch(API_BASE + '/api/auth/login/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)

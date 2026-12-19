@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useLang } from '../i18n'
@@ -22,7 +23,7 @@ function Activities() {
   const tabLabel = k => TYPE_ICONS[k] + ' ' + t('tab_' + k)
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8001/api/activities/')
+    axios.get(API_BASE + '/api/activities/')
       .then(res => { setActivities(res.data); setFiltered(res.data); setLoading(false) })
       .catch(() => setLoading(false))
   }, [])

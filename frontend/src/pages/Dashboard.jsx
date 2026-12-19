@@ -1,7 +1,8 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
 
-const API = 'http://localhost:8001/api/analytics'
+const API = API_BASE + '/api/analytics'
 
 const STAT_CARDS = [
   { key: 'bookings', label: 'dsTotal', icon: '\u{1F4CB}', color: '#e94560' },

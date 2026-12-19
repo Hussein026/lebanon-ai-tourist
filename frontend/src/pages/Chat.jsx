@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState, useRef, useEffect } from 'react'
 import axios from 'axios'
 import { useLang } from '../i18n'
@@ -39,7 +40,7 @@ function Chat() {
     try {
       const token = localStorage.getItem('access_token')
       const response = await axios.post(
-        'http://127.0.0.1:8001/api/chat/',
+        API_BASE + '/api/chat/',
         { message: content, session_id: sessionId },
         { headers: token ? { Authorization: 'Bearer ' + token } : {}, timeout: 90000 }
       )

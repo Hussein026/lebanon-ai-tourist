@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useLang } from '../i18n'
@@ -26,7 +27,7 @@ function Restaurants() {
   const { t, d } = useLang()
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8001/api/restaurants/')
+    axios.get(API_BASE + '/api/restaurants/')
       .then(res => { setRestaurants(res.data); setLoading(false) })
       .catch(() => setLoading(false))
   }, [])

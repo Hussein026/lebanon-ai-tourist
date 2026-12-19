@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useLang } from '../i18n'
@@ -22,7 +23,7 @@ function Offers() {
   const user = JSON.parse(localStorage.getItem('user') || 'null')
 
   useEffect(() => {
-    const url = 'http://127.0.0.1:8001/api/offers/'
+    const url = API_BASE + '/api/offers/'
     const token = localStorage.getItem('access_token')
     const load = async () => {
       try {

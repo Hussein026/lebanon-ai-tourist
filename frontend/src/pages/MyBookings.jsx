@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../i18n'
@@ -13,7 +14,7 @@ export default function MyBookings() {
 
   useEffect(() => {
     if (!token) { setLoading(false); return }
-    fetch('http://localhost:8001/api/bookings/me/', {
+    fetch(API_BASE + '/api/bookings/me/', {
       headers: { Authorization: 'Bearer ' + token }
     })
       .then(r => { if (!r.ok) throw new Error('failed'); return r.json() })
