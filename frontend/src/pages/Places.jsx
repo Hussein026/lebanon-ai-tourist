@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useLang } from '../i18n'
@@ -39,7 +40,7 @@ function Places() {
   const { t, d } = useLang()
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8001/api/places/')
+    axios.get(API_BASE + '/api/places/')
       .then(res => { setPlaces(res.data); setLoading(false) })
       .catch(() => setLoading(false))
   }, [])

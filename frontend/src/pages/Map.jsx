@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import { useEffect, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
@@ -26,7 +27,7 @@ export default function Map() {
     setLoading(true)
     Promise.all(
       endpoints.map(ep =>
-        fetch(`http://localhost:8001/api/${ep}/`)
+        fetch(`${API_BASE}/api/${ep}/`)
           .then(r => r.json())
           .then(data => data.map(item => ({ ...item, _type: ep })))
       )

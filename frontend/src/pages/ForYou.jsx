@@ -1,10 +1,11 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 import CardImage from '../components/CardImage'
 import { useLang } from '../i18n'
 
-const URL = 'http://127.0.0.1:8001/api/recommendations/'
+const URL = API_BASE + '/api/recommendations/'
 const PATHS = { hotel: '/hotels', restaurant: '/restaurants', place: '/places', activity: '/activities' }
 const SEGMENT_TEXT = { tourist: 'fySegTourist', student: 'fySegStudent', retired: 'fySegRetired' }
 

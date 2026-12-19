@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { MapContainer, TileLayer, Polyline, CircleMarker, Popup, useMap } from 'react-leaflet'
@@ -28,7 +29,7 @@ export default function HikingRoutes() {
   const [selectedId, setSelectedId] = useState(null)
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8001/api/routes/')
+    axios.get(API_BASE + '/api/routes/')
       .then(res => {
         setRoutes(res.data)
         if (res.data.length) setSelectedId(res.data[0].id)

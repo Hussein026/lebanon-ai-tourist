@@ -1,6 +1,7 @@
-﻿import axios from 'axios'
+import { API_BASE } from '../config'
+import axios from 'axios'
 
-export const API = 'http://127.0.0.1:8001/api/reviews/'
+export const API = API_BASE + '/api/reviews/'
 const cache = {}
 const listeners = new Set()
 

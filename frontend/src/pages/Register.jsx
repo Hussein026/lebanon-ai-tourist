@@ -1,3 +1,4 @@
+import { API_BASE } from '../config'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../i18n.jsx'
@@ -39,7 +40,7 @@ export default function Register() {
     setLoading(true); setError('')
     try {
       const { confirm, ...payload } = form
-      const res = await fetch('http://localhost:8001/api/auth/register/', {
+      const res = await fetch(API_BASE + '/api/auth/register/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

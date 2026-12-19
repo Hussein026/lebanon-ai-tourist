@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+import { API_BASE } from '../config'
+import { useState } from 'react'
 import { useLang } from '../i18n'
 
 export default function BookingModal({ item, type, onClose }) {
@@ -19,7 +20,7 @@ export default function BookingModal({ item, type, onClose }) {
     }
     setStatus('loading')
     try {
-      const res = await fetch('http://localhost:8001/api/bookings/', {
+      const res = await fetch(API_BASE + '/api/bookings/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('access_token') },
         body: JSON.stringify({

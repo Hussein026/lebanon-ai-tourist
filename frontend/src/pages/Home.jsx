@@ -1,7 +1,8 @@
+import { API_BASE } from '../config'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
-const API = 'http://localhost:8001/api'
+const API = API_BASE + '/api'
 
 const KINDS = [
   { key: 'hotels', label: 'Hotels' },
