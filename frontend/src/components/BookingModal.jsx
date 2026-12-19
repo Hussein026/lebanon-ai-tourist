@@ -1,5 +1,5 @@
 import { API_BASE } from '../config'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
 
 export default function BookingModal({ item, type, onClose }) {
@@ -9,6 +9,12 @@ export default function BookingModal({ item, type, onClose }) {
   })
   const [status, setStatus] = useState(null)
   const { t } = useLang()
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   const handle = e => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -54,7 +60,7 @@ export default function BookingModal({ item, type, onClose }) {
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       zIndex: 9999, padding: '20px'
     }}>
-      <div style={{
+      <div role="dialog" aria-modal="true" aria-label={item.name} style={{
         background: '#1a1a2e', borderRadius: '16px', padding: '32px',
         width: '100%', maxWidth: '500px', maxHeight: '90vh',
         overflowY: 'auto', border: '1px solid rgba(233,69,96,0.3)'
@@ -65,7 +71,7 @@ export default function BookingModal({ item, type, onClose }) {
             <h2 style={{ color: '#fff', margin: 0, fontSize: '22px' }}>{t('bkBook')} {item.name}</h2>
             <p style={{ color: '#a8b2d8', margin: '4px 0 0', fontSize: '13px', textTransform: 'capitalize' }}>{t('type_' + type)}</p>
           </div>
-          <button onClick={onClose} style={{
+          <button onClick={onClose} aria-label={t('close')} style={{
             background: 'none', border: 'none', color: '#a8b2d8',
             fontSize: '24px', cursor: 'pointer'
           }}>✕</button>
@@ -94,9 +100,9 @@ export default function BookingModal({ item, type, onClose }) {
               { label: t('bkCheckOut'), name: 'check_out', type: 'date' },
             ].map(f => (
               <div key={f.name} style={{ marginBottom: '16px' }}>
-                <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{f.label}</label>
+                <label htmlFor={'bk-' + f.name} style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{f.label}</label>
                 <input
-                  name={f.name} type={f.type} value={form[f.name]}
+                  id={'bk-' + f.name} name={f.name} type={f.type} value={form[f.name]} aria-required={['full_name', 'email', 'phone'].includes(f.name)}
                   onChange={handle}
                   style={{
                     width: '100%', padding: '10px 14px', borderRadius: '8px',
@@ -109,9 +115,9 @@ export default function BookingModal({ item, type, onClose }) {
             ))}
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{t('bkGuests')}</label>
+              <label htmlFor="bk-guests" style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{t('bkGuests')}</label>
               <input
-                name="guests" type="number" min="1" max="20"
+                id="bk-guests" name="guests" type="number" min="1" max="20"
                 value={form.guests} onChange={handle}
                 style={{
                   width: '100%', padding: '10px 14px', borderRadius: '8px',
@@ -122,9 +128,9 @@ export default function BookingModal({ item, type, onClose }) {
             </div>
 
             <div style={{ marginBottom: '24px' }}>
-              <label style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{t('bkRequests')}</label>
+              <label htmlFor="bk-requests" style={{ color: '#a8b2d8', fontSize: '13px', display: 'block', marginBottom: '6px' }}>{t('bkRequests')}</label>
               <textarea
-                name="special_requests" value={form.special_requests} onChange={handle}
+                id="bk-requests" name="special_requests" value={form.special_requests} onChange={handle}
                 rows={3}
                 style={{
                   width: '100%', padding: '10px 14px', borderRadius: '8px',

@@ -4,6 +4,8 @@ import { D } from './dataText'
 const T = {
   en: {
     loading: "Loading...",
+    close: "Close",
+    mbBrowse: "Browse places",
     allCuisines: "All cuisines",
     allCategories: "All categories",
     fee_all: "All fees",
@@ -184,6 +186,8 @@ const T = {
   },
   fr: {
     loading: "Chargement...",
+    close: "Fermer",
+    mbBrowse: "Parcourir les lieux",
     allCuisines: "Toutes les cuisines",
     allCategories: "Toutes les catégories",
     fee_all: "Tous les tarifs",
@@ -364,6 +368,8 @@ const T = {
   },
   ar: {
     loading: "جارٍ التحميل...",
+    close: "إغلاق",
+    mbBrowse: "تصفح الأماكن",
     allCuisines: "كل أنواع المطابخ",
     allCategories: "كل الفئات",
     fee_all: "كل الرسوم",
