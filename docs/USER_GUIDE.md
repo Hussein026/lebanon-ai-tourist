@@ -1,6 +1,6 @@
 # LebanonAI User Guide
 
-Open the site at http://localhost:5173 (see README.md to start it). The admin site is at http://localhost:8001/admin/.
+Open the site at http://localhost:5174 (see README.md to start it). The admin site is at http://localhost:8001/admin/.
 
 ## 1. Account
 
