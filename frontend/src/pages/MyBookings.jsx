@@ -35,7 +35,10 @@ export default function MyBookings() {
       ) : error ? (
         <p style={{ textAlign: 'center', color: '#e94560' }}>{t(error)}</p>
       ) : bookings.length === 0 ? (
-        <p style={{ textAlign: 'center', color: '#a8b2d8' }}>{t('mbNone')}</p>
+        <div style={{ textAlign: 'center' }}>
+          <p style={{ color: '#a8b2d8' }}>{t('mbNone')}</p>
+          <Link to="/places" style={{ color: '#e94560', fontWeight: '600' }}>{t('mbBrowse')}</Link>
+        </div>
       ) : (
         <div style={{ maxWidth: '800px', margin: '30px auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {bookings.map(b => (
