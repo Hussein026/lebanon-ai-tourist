@@ -2,7 +2,7 @@
 
 ## 1. Demo script (about 10 minutes)
 
-Before the lab: start Ollama, the backend (port 8001) and the frontend (port 5173), or docker compose up -d. Ask one question in the chat first, so the AI model is warm.
+Before the lab: start Ollama, the backend (port 8001) and the frontend (port 5174), or docker compose up -d. Ask one question in the chat first, so the AI model is warm.
 
 1. Home page: the numbers are live (6 hotels, 8 restaurants, 34 places, 10 activities).
 2. Register a new user as a student. Try a weak password to show the check, then a good one.

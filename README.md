@@ -10,7 +10,7 @@ LebanonAI helps tourists, students and retired visitors find hotels, restaurants
 
 ```mermaid
 flowchart LR
-    U[User browser] --> F[Frontend<br/>React + Vite + Leaflet<br/>port 5173]
+    U[User browser] --> F[Frontend<br/>React + Vite + Leaflet<br/>port 5174]
     F -->|REST + JWT| B[Backend<br/>Django + DRF<br/>port 8001]
     B --> D[(SQLite<br/>db.sqlite3)]
     B -->|HTTP| O[Ollama llama3.2<br/>port 11434<br/>runs on the host laptop]
@@ -23,7 +23,7 @@ Docker runs the frontend and the backend. Ollama (the AI model) runs on the host
 
 | Service | Technology | Port | Runs in Docker |
 |---|---|---|---|
-| frontend | React 19, Vite, Leaflet, Tailwind | 5173 | yes |
+| frontend | React 19, Vite, Leaflet, Tailwind | 5174 | yes |
 | backend | Django 5.2, Django REST Framework, SimpleJWT | 8001 | yes |
 | database | SQLite file (backend/db.sqlite3) | none | inside backend |
 | AI model | Ollama with llama3.2 | 11434 | no, on the host |
@@ -59,7 +59,7 @@ docker compose up -d --build
 
 On the first start the backend runs the migrations and loads the 58 listings from `backend/core/fixtures/listings_snapshot.json`.
 
-4. Open http://localhost:5173
+4. Open http://localhost:5174
 
 5. Create an admin and a Ministry user:
 
@@ -92,7 +92,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The chat needs Ollama running, with `ollama pull llama3.2` done.
+Open http://localhost:5174. The chat needs Ollama running, with `ollama pull llama3.2` done.
 
 ## Configuration (backend/.env)
 
