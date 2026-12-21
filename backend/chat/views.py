@@ -23,6 +23,7 @@ OLLAMA_URL = os.environ.get('OLLAMA_URL', 'http://localhost:11434/api/chat')
 OLLAMA_MODEL = 'llama3.2'
 MAX_ITEMS = 5
 BUDGET_WORDS = {'cheap', 'budget', 'affordable', 'inexpensive', 'cheaper', 'cheapest'}
+PREMIUM_WORDS = {'expensive', 'luxury', 'luxurious', 'upscale', 'fancy', 'pricey', 'premium'}
 
 NO_INFO = "I don't have information about that in the LebanonAI database."
 NO_INFO_START = re.compile(r"\s*i\s+(do\s+not|don't|dont)\s+have\s+(any\s+)?(specific\s+)?information", re.I)
@@ -38,7 +39,8 @@ STOPWORDS = set(
     "there this that these those about tell show give list find want need please recommend suggest best "
     "good nice great top near nearby visit see have has does doe from into than then too very much many "
     "more most also all one our their them its lebanon lebanese will might may let know like looking look "
-    "get got say said ask asked name names info information details thing things way ways".split()
+    "get got say said ask asked name names info information details thing things way ways "
+    "plan plans day days trip itinerary weekend week".split()
 )
 
 TYPE_WORDS = {
@@ -84,7 +86,9 @@ SYSTEM_PROMPT = (
     '4. If the FACTS do not answer the question, reply exactly: ' + NO_INFO + '\n'
     '5. When the question asks for a list, list every matching item from the FACTS, one per line, '
     'with its name and one key detail.\n'
-    '6. Answer in English in at most 120 words. Offers marked SAMPLE are demo examples, so say that.'
+    '6. Answer in English in at most 120 words. Offers marked SAMPLE are demo examples, so say that.\n'
+    '7. Add no extra sentence about regions, summaries or details that are not written in the FACTS. '
+    'For a day plan, use only items in the same city or region as the question.'
 )
 
 
@@ -126,7 +130,7 @@ def phone_fact(value):
     return ('phone: ' + value) if value else ''
 
 
-def make_item(kind, name, region_text, tag_text, desc, parts, access='', alias='', budget=False):
+def make_item(kind, name, region_text, tag_text, desc, parts, access='', alias='', budget=False, premium=False):
     short = (desc or '').strip()
     if len(short) > 110:
         short = short[:110].rsplit(' ', 1)[0] + '...'
@@ -134,7 +138,7 @@ def make_item(kind, name, region_text, tag_text, desc, parts, access='', alias='
     if short:
         line += ' | about: ' + short
     return {
-        'kind': kind, 'name': name, 'line': line, 'access': access, 'budget': budget,
+        'kind': kind, 'name': name, 'line': line, 'access': access, 'budget': budget, 'premium': premium,
         'name_t': tokens(name), 'region_t': tokens(region_text),
         'tag_t': tokens(tag_text), 'desc_t': tokens(desc), 'alias_t': tokens(alias),
     }
@@ -149,7 +153,7 @@ def build_items(segment):
             'star hotel ' + ACCESS_TAG.get(h.accessibility, ''), h.description,
             ['region: ' + h.governorate, 'location: ' + h.location, '%s stars' % h.stars,
              'price level %s (more $ means more expensive)' % h.price_range, access_fact(h.accessibility), phone_fact(h.phone)],
-            access=h.accessibility, budget=len(h.price_range) <= 2))
+            access=h.accessibility, budget=len(h.price_range) <= 2, premium=len(h.price_range) >= 3))
 
     for r in Restaurant.objects.all():
         veg = 'vegetarian friendly' if r.is_vegetarian else ''
@@ -158,7 +162,7 @@ def build_items(segment):
             r.cuisine_type + ' restaurant ' + veg + ' ' + ACCESS_TAG.get(r.accessibility, ''), r.description,
             ['region: ' + r.governorate, 'location: ' + r.location, 'cuisine: ' + r.cuisine_type,
              'price level %s (more $ means more expensive)' % r.price_range, veg, access_fact(r.accessibility), phone_fact(r.phone)],
-            access=r.accessibility, budget=len(r.price_range) <= 2))
+            access=r.accessibility, budget=len(r.price_range) <= 2, premium=len(r.price_range) >= 3))
 
     for p in Place.objects.all():
         if p.entrance_fee is None:
@@ -181,7 +185,7 @@ def build_items(segment):
             a.get_type_display() + ' activity tour ' + ACCESS_TAG.get(a.accessibility, ''), a.description,
             ['region: ' + a.governorate, 'location: ' + a.location, 'type: ' + a.get_type_display(), price,
              ('duration: ' + a.duration) if a.duration else '', access_fact(a.accessibility), phone_fact(a.phone)],
-            access=a.accessibility, budget=(a.price <= 25)))
+            access=a.accessibility, budget=(a.price <= 25), premium=(a.price >= 50)))
 
     for r in HikingRoute.objects.filter(is_active=True):
         diff = r.get_difficulty_display().lower()
@@ -220,6 +224,9 @@ def retrieve(message, segment):
         content = set(qtokens)
     access_q = bool(qtokens & ACCESS_WORDS)
     budget_q = bool(qtokens & BUDGET_WORDS)
+    premium_q = bool(qtokens & PREMIUM_WORDS)
+    if access_q and type_tokens == {'place'}:
+        qkinds = set()  # 'places' here means any kind of listing
 
     scored = []
     for it in build_items(segment):
@@ -237,6 +244,10 @@ def retrieve(message, segment):
                 s += 1
         if budget_q:
             if not it['budget'] and it['kind'] != 'offer':
+                continue
+            s = max(s, 2)
+        if premium_q:
+            if not it['premium']:
                 continue
             s = max(s, 2)
         if it['kind'] == 'offer' and 'offer' in qkinds:
